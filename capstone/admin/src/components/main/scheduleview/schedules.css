@@ -1,0 +1,177 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+.schedules-page {
+  padding: 24px;
+  width: 97%;
+}
+
+.schedules-heading {
+  margin-bottom: 24px;
+}
+
+.schedules-heading h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.schedules-heading p {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.calendar-container {
+  background-color: white;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+.fc .fc-button-primary {
+  background-color: #3E6649;
+  border-color: #1e293b;
+}
+
+.fc .fc-button-primary:hover {
+  background-color: #334155;
+  border-color: #334155;
+}
+
+.fc .fc-day-today {
+  background-color: #eff6ff !important;
+}
+
+@media (max-width: 768px) {
+  .schedules-page {
+    padding: 12px;
+  }
+
+  .calendar-container {
+    padding: 12px;
+  }
+
+  .fc .fc-toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+/* Event details overlay */
+.event-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9999;
+}
+
+/* Modal container */
+.event-modal {
+  width: 100%;
+  max-width: 480px;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+/* Modal header */
+.event-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.event-modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.event-modal-close {
+  background: transparent;
+  border: none;
+  font-size: 26px;
+  cursor: pointer;
+  color: #6b7280;
+}
+
+/* Modal content */
+.event-modal-body {
+  padding: 24px;
+}
+
+.event-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 18px;
+}
+
+.event-detail span {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.event-detail strong {
+  font-size: 15px;
+  color: #111827;
+  font-weight: 600;
+}
+
+/* Modal footer */
+.event-modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.event-modal-footer button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.event-modal-footer button:hover {
+  background: #1d4ed8;
+}
+
+.calendar-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+  max-width: 280px;
+}
+
+.calendar-filter label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2a24;
+}
+
+.calendar-filter select {
+  padding: 11px 14px;
+  border: 1px solid #c6dacb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f2a24;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.calendar-filter select:focus {
+  outline: 2px solid #4f7d5c;
+  outline-offset: 2px;
+}
+
+

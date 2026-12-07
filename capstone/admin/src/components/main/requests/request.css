@@ -1,0 +1,273 @@
+
+.requests-page {
+  min-height: 100vh;
+  padding: 32px;
+  box-sizing: border-box;
+  background: #C6DACB;
+  color: #1F2A24;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.requests-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.requests-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.requests-header p {
+  margin: 0;
+  font-size: 14px;
+  color: #56685c;
+}
+
+.requests-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.requests-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.requests-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #1F2A24;
+  cursor: pointer;
+}
+
+.requests-tab.active {
+  background: #EAF3EC;
+  color: #3E6649;
+  font-weight: 600;
+}
+
+.tab-count {
+  padding: 3px 7px;
+  background: #d8e9db;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.requests-search {
+  width: 250px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d3dcd5;
+  border-radius: 8px;
+  background: white;
+  font-size: 13px;
+}
+
+.requests-table-container {
+  overflow-x: auto;
+  background: white;
+  border: 1px solid #d8e4da;
+  border-radius: 10px;
+}
+
+.requests-list-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.requests-list-table th {
+  padding: 16px;
+  background: #EAF3EC;
+  color: #3E6649;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.requests-list-table td {
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.requests-list-table tbody tr:hover {
+  background: #f5f9f6;
+}
+
+.requests-end-date {
+  margin-top: 4px;
+  color: #66756b;
+  font-size: 12px;
+}
+
+.request-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.request-badge.pending {
+  background: #fff3da;
+  color: #946200;
+}
+
+.request-badge.approved {
+  background: #e1f2e5;
+  color: #28643d;
+}
+
+.request-badge.rejected {
+  background: #fde8e8;
+  color: #b42318;
+}
+
+.requests-empty {
+  padding: 32px !important;
+  text-align: center;
+  color: #66756b;
+}
+
+.requests-table-footer {
+  padding: 12px 16px;
+  font-size: 12px;
+  color: #66756b;
+}
+
+@media (max-width: 768px) {
+  .requests-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .requests-search {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .requests-list-table {
+    min-width: 750px;
+  }
+}
+
+/* APPROVE AND REJECT BUTTONS */
+
+.details-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.details-approve-btn,
+.details-reject-btn {
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.details-approve-btn {
+  background: #4F7D5C;
+  color: white;
+  border: none;
+}
+
+.details-approve-btn:hover {
+  background: #3E6649;
+}
+
+.details-reject-btn {
+  background: #B42318;
+  color: white;
+  border: none;
+}
+
+.details-reject-btn:hover {
+  background: #912018;
+}
+
+.details-actions button:disabled,
+.reject-modal-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* REJECTION MODAL */
+
+.reject-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.reject-modal {
+  background: var(--card-bg, white);
+  color: var(--text, #1F2A24);
+  border-radius: 12px;
+  padding: 28px;
+  width: 100%;
+  max-width: 450px;
+  box-sizing: border-box;
+}
+
+.reject-modal h2 {
+  margin-top: 0;
+}
+
+.reject-modal p {
+  color: var(--muted, #56685C);
+  font-size: 14px;
+}
+
+.reject-modal label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.reject-modal textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--border, #D8E4DA);
+  border-radius: 8px;
+  background: var(--card-bg, white);
+  color: var(--text, #1F2A24);
+  font-family: inherit;
+  resize: vertical;
+}
+
+.reject-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.reject-modal-actions button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}

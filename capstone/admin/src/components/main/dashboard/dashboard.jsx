@@ -230,7 +230,7 @@ function formatRequestId(id) {
 
               {recentRequests.length === 0 && (
                 <tr>
-                  <td colSpan="7">No requests found.</td>
+                  <td colSpan="7">No recent requests found.</td>
                 </tr>
               )}
             </tbody>

@@ -92,7 +92,7 @@ async function updateRequestStatus(id, newStatus, reason = "", controlNumber = "
   setSaving(true);
 
   try {
-    const response = await fetch("/api/update_request_status.php", {
+    const response = await fetch("/api/admin/requests/update_request_status.php", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

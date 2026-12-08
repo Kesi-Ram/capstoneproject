@@ -21,12 +21,13 @@ if (!$user) {
     exit;
 }
 // Get reservation request statistics
+
 $stmt = $pdo->query("
     SELECT
         COUNT(*) AS total_requests,
-        COALESCE(SUM(status = 'pending'), 0) AS pending_requests,
-        COALESCE(SUM(status = 'approved'), 0) AS approved_requests,
-        COALESCE(SUM(status = 'rejected'), 0) AS rejected_requests
+        COUNT(*) FILTER (WHERE status = 'pending') AS pending_requests,
+        COUNT(*) FILTER (WHERE status = 'approved') AS approved_requests,
+        COUNT(*) FILTER (WHERE status = 'rejected') AS rejected_requests
     FROM sarf
 ");
 
@@ -38,9 +39,10 @@ $stats = $stmt->fetch();
 $stmt = $pdo->query("
     SELECT
         COUNT(*) AS total_facilities,
-        COALESCE(SUM(is_active = 1), 0) AS active_facilities
+        COUNT(*) FILTER (WHERE is_active = 1) AS active_facilities
     FROM facility
 ");
+
 
 $facilities = $stmt->fetch();
 
@@ -61,6 +63,7 @@ $stmt = $pdo->query("
     FROM sarf s
     JOIN sarf_req r ON s.id = r.sarf_id
     JOIN facility f ON r.facility_id = f.id
+    WHERE s.status IN ('pending')
     ORDER BY s.created_at DESC
     LIMIT 5
 ");

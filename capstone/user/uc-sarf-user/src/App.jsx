@@ -21,6 +21,7 @@ export default function App() {
   const [route, setRoute] = useState(readRoute)
   const [requester, setRequester] = useState(null)
   const [checkingSession, setCheckingSession] = useState(true)
+  const [cachedRequests, setCachedRequests] = useState(null)
 
     useEffect(() => {
       getCurrentRequester()
@@ -38,6 +39,7 @@ export default function App() {
 
   function handleLogout() {
     setRequester(null)
+    setCachedRequests(null)
     window.location.hash = '#/'
   }
 
@@ -58,7 +60,11 @@ export default function App() {
       autoPrint={window.location.hash.includes('?print')}
     />
   ) : (
-    <Dashboard onLogout={handleLogout}/>
+    <Dashboard
+    onLogout={handleLogout}
+    cachedRequests={cachedRequests}
+    onRequestsLoaded={setCachedRequests}
+    />
   )}
 </main>
       <footer>Online prototype for academic project use only</footer>

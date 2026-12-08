@@ -33,29 +33,31 @@ try {
 
     // Retrieve time ranges from confirmed schedules
     // and pending or approved SARF requests.
-    $sql = "
-        SELECT
-            DATE_FORMAT(start_datetime, '%Y-%m-%dT%H:%i') AS start,
-            DATE_FORMAT(end_datetime, '%Y-%m-%dT%H:%i') AS end
-        FROM schedules
-        WHERE facility_id = ?
-          AND status = 'scheduled'
-          AND end_datetime >= NOW()
 
-        UNION
+$sql = "
+    SELECT
+        TO_CHAR(start_datetime, 'YYYY-MM-DD\"T\"HH24:MI') AS \"start\",
+        TO_CHAR(end_datetime, 'YYYY-MM-DD\"T\"HH24:MI') AS \"end\"
+    FROM schedules
+    WHERE facility_id = ?
+      AND status = 'scheduled'
+      AND end_datetime >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Manila')
 
-        SELECT
-            DATE_FORMAT(r.start_datetime, '%Y-%m-%dT%H:%i') AS start,
-            DATE_FORMAT(r.end_datetime, '%Y-%m-%dT%H:%i') AS end
-        FROM sarf_req AS r
-        INNER JOIN sarf AS s
-            ON r.sarf_id = s.id
-        WHERE r.facility_id = ?
-          AND s.status IN ('pending', 'approved')
-          AND r.end_datetime >= NOW()
+    UNION
 
-        ORDER BY start
-    ";
+    SELECT
+        TO_CHAR(r.start_datetime, 'YYYY-MM-DD\"T\"HH24:MI') AS \"start\",
+        TO_CHAR(r.end_datetime, 'YYYY-MM-DD\"T\"HH24:MI') AS \"end\"
+    FROM sarf_req AS r
+    INNER JOIN sarf AS s
+        ON r.sarf_id = s.id
+    WHERE r.facility_id = ?
+      AND s.status IN ('pending', 'approved')
+      AND r.end_datetime >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Manila')
+
+    ORDER BY \"start\"
+";
+
 
     $statement = $pdo->prepare($sql);
 

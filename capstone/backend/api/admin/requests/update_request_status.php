@@ -102,32 +102,42 @@ try {
         );
     }
 
-    // STEP 2: Lock the facility scheduling process when approving
+
+    // STEP 2: Start the database transaction.
+    $pdo->beginTransaction();
+
+    // Lock the facility while approving a request.
     if ($status === "approved") {
 
         $facilityId = (int)$request["facility_id"];
 
         if ($facilityId <= 0) {
-            throw new RuntimeException("Invalid facility.", 400);
-        }
-
-        $lockName = "fmo_facility_" . $facilityId;
-
-        $lockStmt = $pdo->prepare("SELECT GET_LOCK(?, 5)");
-        $lockStmt->execute([$lockName]);
-
-        if ((int)$lockStmt->fetchColumn() !== 1) {
             throw new RuntimeException(
-                "Facility is busy processing another request. Try again.",
-                409
+                "Invalid facility.",
+                400
             );
         }
 
-        $lockAcquired = true;
+        // Lock this facility's database row.
+        $lockStmt = $pdo->prepare("
+            SELECT id
+            FROM facility
+            WHERE id = ?
+            FOR UPDATE
+        ");
+
+        $lockStmt->execute([$facilityId]);
+
+        // Make sure the facility exists.
+        if (!$lockStmt->fetchColumn()) {
+            throw new RuntimeException(
+                "Facility not found.",
+                400
+            );
+        }
     }
 
-    // STEP 3: Start database transaction
-    $pdo->beginTransaction();
+    // STEP 3: Lock the SARF request while processing.
 
     // Lock the SARF record while processing
     $stmt = $pdo->prepare("
@@ -305,15 +315,5 @@ try {
         ]);
     }
 
-} finally {
-
-    // Release the facility lock
-    if ($lockAcquired) {
-        try {
-            $stmt = $pdo->prepare("SELECT RELEASE_LOCK(?)");
-            $stmt->execute([$lockName]);
-        } catch (Throwable $lockError) {
-            error_log($lockError->getMessage());
-        }
-    }
 }
+

@@ -4,15 +4,19 @@ import { logoutRequester } from '../../api/auth'
 
 const API_URL = '/api'
 
-export default function Dashboard({ onLogout }) {
-  const [requests, setRequests] = useState([])
-  const [requestsLoading, setRequestsLoading] = useState(true)
+export default function Dashboard({
+  onLogout,
+  cachedRequests,
+  onRequestsLoaded
+}) {
+  const [requests, setRequests] = useState(cachedRequests ?? [])
+  const [requestsLoading, setRequestsLoading] = useState(cachedRequests === null)
   const [requestsError, setRequestsError] = useState('')
 
   useEffect(() => {
     async function fetchMyRequests() {
       try {
-        const response = await fetch(`${API_URL}requester/requests/my-requests.php`, {
+        const response = await fetch(`${API_URL}/requester/requests/my-requests.php`, {
           credentials: 'include',
         })
         const result = await response.json()
@@ -21,7 +25,10 @@ export default function Dashboard({ onLogout }) {
           throw new Error(result.message || 'Could not load your requests.')
         }
 
-        setRequests(result.requests || [])
+        const latestRequests = result.requests || []
+        setRequests(latestRequests)
+        onRequestsLoaded(latestRequests)
+
       } catch (error) {
         setRequestsError(error.message)
       } finally {
@@ -53,6 +60,7 @@ function formatRequestId(id) {
         <div>
           <div className="eyebrow">CAMPUS FACILITY MANAGEMENT SYSTEM</div>
           <h1>Student Activity Request Form</h1>
+          <h2>Requests and other informations may load, wait for a short delay</h2>
           <p>On-campus activity request portal prototype</p>
         </div>
         <a className="btn" href="#/sarf">Reserve</a>
@@ -61,6 +69,14 @@ function formatRequestId(id) {
       <section className="form-section">
         <h2>My SARF Requests</h2>
         <p className="section-sub">Requests submitted in this browser will appear below.</p>
+
+        {requestsLoading && (
+          <p className="notice">Loading your requests...</p>
+        )}
+
+        {!requestsLoading && requestsError && (
+          <p role="alert">{requestsError}</p>
+        )}
 
         {requests.length === 0 ? (
           <p className="notice empty">No SARF requests submitted yet.</p>
@@ -101,8 +117,7 @@ function formatRequestId(id) {
       <button onClick={logout} className="logout-btn" >Log Out</button>
 
       <p className="notice">
-        Demo only. Requests are saved in local browser storage. Real user accounts, routing, PDF
-        generation, signatures and notifications require a backend.
+        for educational demo only 
       </p>
     </>
   )

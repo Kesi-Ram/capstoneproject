@@ -1,38 +1,27 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { adminQueryKeys, fetchRequestsData } from "../../../api/adminQueries";
 import "./request.css";
 import RequestDetails from "./requestDetails";
 
 
 function Requests() {
-  const [requests, setRequests] = useState([]);
+  const queryClient = useQueryClient();
+
+  // Cache the requests so switching pages does not show a loading screen each time.
+  const {
+    data: requests = [],
+    isPending,
+    error: requestsError
+  } = useQuery({
+    queryKey: adminQueryKeys.requests,
+    queryFn: fetchRequestsData,
+    staleTime: 30 * 1000
+  });
   const [activeTab, setActiveTab] = useState("all");
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [saving, setSaving] = useState(false);
-
-  // Retrieve reservation requests from the PHP API
-  useEffect(() => {
-    async function fetchRequests() {
-      try {
-        const response = await fetch("/api/admin/requests/requests.php");
-
-        if (!response.ok) {
-          throw new Error("Failed to load requests.");
-        }
-
-        const data = await response.json();
-        setRequests(data.requests);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchRequests();
-  }, []);
 
   // Count requests according to status
   const countByStatus = (status) => {
@@ -83,12 +72,6 @@ function Requests() {
 
 
 async function updateRequestStatus(id, newStatus, reason = "", controlNumber = "") {
-  console.log("Requests.jsx received:", {
-  id,
-  newStatus,
-  reason,
-  controlNumber
-});
   setSaving(true);
 
   try {
@@ -125,13 +108,26 @@ async function updateRequestStatus(id, newStatus, reason = "", controlNumber = "
       updatedFields.reject_reason = reason;
     }
 
-    setRequests((currentRequests) =>
-      currentRequests.map((item) =>
-        String(item.id) === String(id)
-          ? { ...item, ...updatedFields }
-          : item
-      )
-    );
+    // Update visible list immediately and refresh authoritative data from PHP.
+    queryClient.setQueryData(adminQueryKeys.requests, (currentRequests) => {
+      if (!currentRequests) {
+        return currentRequests;
+      }
+
+      return currentRequests.map((item) => {
+        if (String(item.id) === String(id)) {
+          return { ...item, ...updatedFields };
+        }
+
+        return item;
+      });
+    });
+
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.requests }),
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.dashboard }),
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.schedules })
+    ]);
 
     setSelectedRequest((currentRequest) =>
       currentRequest && String(currentRequest.id) === String(id)
@@ -151,25 +147,7 @@ async function updateRequestStatus(id, newStatus, reason = "", controlNumber = "
       <RequestDetails
   request={selectedRequest}
   onBack={() => setSelectedRequest(null)}
-  onStatusUpdated={(newStatus) => {
-    setRequests((currentRequests) =>
-      currentRequests.map((item) =>
-        item.id === selectedRequest.id
-          ? { ...item, status: newStatus }
-          : item
-      )
-    );
-
-    setSelectedRequest((currentRequest) =>
-      currentRequest
-        ? { ...currentRequest, status: newStatus }
-        : currentRequest
-    );
-  }}
-
 onApprove={(id, controlNumber) => {
-  console.log("Approval callback received:", controlNumber);
-
   return updateRequestStatus(
     id,
     "approved",
@@ -185,8 +163,10 @@ saving={saving}
     );
   } 
 
-  if (loading) return <p>Loading requests...</p>;
-  if (error) return <p>{error}</p>;
+  if (isPending) return <p>Loading requests...</p>;
+  if (requestsError && requests.length === 0) {
+    return <p role="alert">{requestsError.message}</p>;
+  }
 
 function formatReference(request) {
   if (request.status === "approved" && request.control_number) {
@@ -204,6 +184,8 @@ function formatReference(request) {
           <p>Review and manage facility reservation requests.</p>
         </div>
       </div>
+
+      {requestsError && <p role="alert">{requestsError.message}</p>}
 
       <div className="requests-toolbar">
         <div className="requests-tabs">

@@ -13,8 +13,6 @@ dist/
 # Local database exports
 *.sql
 
-# Local PHP database credentials
-**/backend/config/db.php
 
 # Operating system files
 .DS_Store

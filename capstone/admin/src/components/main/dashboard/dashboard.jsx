@@ -1,41 +1,49 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import "./dashboard.css";
 import RequestDetails from "../requests/requestDetails";
 
+
+async function fetchDashboardData() {
+  const response = await fetch("/api/admin/dashboard/dashboard.php", {
+    credentials: "include"
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to load dashboard data.");
+  }
+
+  return data;
+}
+
+
 function Dashboard({ user }) {
-  const [dashboardData, setDashboardData] = useState(null);
-  const [loading, setLoading] = useState(true);
+
+const queryClient = useQueryClient();
+
+const {
+  data: dashboardData,
+  isPending,
+  error: dashboardError
+} = useQuery({
+  queryKey: ["admin-dashboard"],
+  queryFn: fetchDashboardData,
+  staleTime: 60 * 1000
+});
+
   const [error, setError] = useState("");
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  async function loadDashboard() {
-    const response = await fetch("/api/admin/dashboard/dashboard.php", {
-      credentials: "include",
-    });
 
-    const data = await response.json();
+async function loadDashboard() {
+  await queryClient.invalidateQueries({
+    queryKey: ["admin-dashboard"]
+  });
+}
 
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to load dashboard data.");
-    }
-
-    setDashboardData(data);
-  }
-
-  useEffect(() => {
-    async function fetchDashboard() {
-      try {
-        await loadDashboard();
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchDashboard();
-  }, []);
 
   async function openRequestDetails(requestId) {
     try {
@@ -116,12 +124,16 @@ function Dashboard({ user }) {
     }
   }
 
-  if (loading) {
+  if (isPending) {
     return <p>Loading dashboard...</p>;
-  }
+  } 
 
   if (!dashboardData) {
-    return <p role="alert">{error || "Could not load dashboard data."}</p>;
+    return (
+      <p role="alert">
+        {dashboardError?.message || "Could not load dashboard data."}
+      </p>
+    );
   }
 
   if (selectedRequest) {

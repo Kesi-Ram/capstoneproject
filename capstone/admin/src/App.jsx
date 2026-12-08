@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import SigninPage from './components/SignInPage/signin'
 import Dashboard from './components/main/dashboard/dashboard'
 import Requests from './components/main/requests/request'
@@ -22,6 +23,7 @@ function getSavedTheme() {
 
 
 function App() {
+  const queryClient = useQueryClient()
   const [user, setUser] = useState(null)
   const [checking, setChecking] = useState(true)
   const [activePage, setActivePage] = useState('dashboard')
@@ -53,11 +55,19 @@ function App() {
   }
 
 
-  // Log out the admin
+  // Clear cached data when the admin signs out, so the next account
+  // cannot see the previous admin's cached reservation information.
   async function handleLogout() {
     await signOut()
+    queryClient.clear()
     setUser(null)
     setActivePage('dashboard')
+  }
+
+  function handleLogin(loggedInUser) {
+    // A new login should always start with a fresh account-specific cache.
+    queryClient.clear()
+    setUser(loggedInUser)
   }
 
 
@@ -69,7 +79,7 @@ function App() {
 
   // Display the sign-in page if there is no user
   if (!user) {
-    return <SigninPage onLogin={setUser} />
+    return <SigninPage onLogin={handleLogin} />
   }
 
 

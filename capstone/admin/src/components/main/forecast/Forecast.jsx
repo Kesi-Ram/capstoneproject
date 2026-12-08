@@ -1,62 +1,29 @@
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { adminQueryKeys, fetchForecastsData } from "../../../api/adminQueries";
 import "./Forecast.css";
 
 export default function Forecast() {
 
-  // Store the predictions returned by PHP.
-  const [forecasts, setForecasts] = useState([]);
-
-  // Track loading and errors.
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  // Load the predictions when the page opens.
-  useEffect(() => {
-
-    async function loadForecasts() {
-
-      try {
-
-        const response = await fetch("/api/admin/analytics/forecast.php", {
-          credentials: "include"
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.message || "Failed to load forecasts.");
-        }
-
-        if (!Array.isArray(result.forecasts)) {
-          throw new Error("Invalid forecast data.");
-        }
-
-        setForecasts(result.forecasts);
-
-      } catch (error) {
-
-        setError(error.message);
-
-      } finally {
-
-        setLoading(false);
-
-      }
-    }
-
-    loadForecasts();
-
-  }, []);
+  // Forecasts update less frequently than reservation requests.
+  const {
+    data: forecasts = [],
+    isPending,
+    error
+  } = useQuery({
+    queryKey: adminQueryKeys.forecasts,
+    queryFn: fetchForecastsData,
+    staleTime: 5 * 60 * 1000
+  });
 
   // Show a loading message.
-  if (loading) {
+  if (isPending) {
     return <p>Loading facility predictions...</p>;
   }
 
   // Show an error if the request failed.
   if (error) {
-    return <p>{error}</p>;
+    return <p role="alert">{error.message}</p>;
   }
 
   // Handle an empty forecast file.

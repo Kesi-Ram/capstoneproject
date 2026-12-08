@@ -1,57 +1,43 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  adminQueryKeys,
+  fetchDashboardData,
+  fetchRequestsData
+} from "../../../api/adminQueries";
 import "./dashboard.css";
 import RequestDetails from "../requests/requestDetails";
 
 function Dashboard({ user }) {
-  const [dashboardData, setDashboardData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  // Cache dashboard data for one minute when navigating between Admin pages.
+  const {
+    data: dashboardData,
+    isPending,
+    error: dashboardError
+  } = useQuery({
+    queryKey: adminQueryKeys.dashboard,
+    queryFn: fetchDashboardData,
+    staleTime: 60 * 1000
+  });
+
   const [error, setError] = useState("");
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [saving, setSaving] = useState(false);
-
-  async function loadDashboard() {
-    const response = await fetch("/api/admin/dashboard/dashboard.php", {
-      credentials: "include",
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to load dashboard data.");
-    }
-
-    setDashboardData(data);
-  }
-
-  useEffect(() => {
-    async function fetchDashboard() {
-      try {
-        await loadDashboard();
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchDashboard();
-  }, []);
 
   async function openRequestDetails(requestId) {
     try {
       setError("");
 
-      const response = await fetch("/api/admin/requests/requests.php", {
-        credentials: "include",
+      // Reuse the Requests page cache when it is still fresh.
+      const requests = await queryClient.fetchQuery({
+        queryKey: adminQueryKeys.requests,
+        queryFn: fetchRequestsData,
+        staleTime: 30 * 1000
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Could not load request details.");
-      }
-
-      const fullRequest = (data.requests || []).find(
+      const fullRequest = requests.find(
         (item) => String(item.id) === String(requestId)
       );
 
@@ -97,31 +83,30 @@ function Dashboard({ user }) {
         return {
           ...currentRequest,
           status: newStatus,
-          ...(newStatus === "rejected"
-            ? { reject_reason: reason }
-            : {}),
+          ...(newStatus === "approved"
+            ? { control_number: controlNumber, reject_reason: null }
+            : { reject_reason: reason }),
         };
       });
 
-      // Refresh dashboard counts and recent requests.
-      try {
-        await loadDashboard();
-      } catch (refreshError) {
-        setError(
-          "The request status was updated, but the dashboard could not refresh."
-        );
-      }
+      // An approval/rejection changes counts, requests and calendar events.
+      // Invalidation updates the cache and refreshes active pages.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: adminQueryKeys.dashboard }),
+        queryClient.invalidateQueries({ queryKey: adminQueryKeys.requests }),
+        queryClient.invalidateQueries({ queryKey: adminQueryKeys.schedules })
+      ]);
     } finally {
       setSaving(false);
     }
   }
 
-  if (loading) {
+  if (isPending) {
     return <p>Loading dashboard...</p>;
   }
 
   if (!dashboardData) {
-    return <p role="alert">{error || "Could not load dashboard data."}</p>;
+    return <p role="alert">{dashboardError?.message || "Could not load dashboard data."}</p>;
   }
 
   if (selectedRequest) {
@@ -139,10 +124,6 @@ function Dashboard({ user }) {
       />
     );
   }
-
-function formatRequestId(id) {
-  return `REQ-${String(id).padStart(6, '0')}`
-}
 
   const recentRequests = dashboardData.recent_requests || [];
 
@@ -163,7 +144,7 @@ function formatRequestId(id) {
         </div>
       </header>
 
-      {error && <p role="alert">{error}</p>}
+      {(error || dashboardError) && <p role="alert">{error || dashboardError.message}</p>}
 
       <div className="stats-grid">
         <div className="stat-card">

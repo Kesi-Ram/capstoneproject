@@ -5,21 +5,69 @@ import dayGridPlugin from '@fullcalendar/react/daygrid'
 import timeGridPlugin from '@fullcalendar/react/timegrid'
 import classicThemePlugin from '@fullcalendar/react/themes/classic'
 
+
 import '@fullcalendar/react/skeleton.css'
 import '@fullcalendar/react/themes/classic/theme.css'
 import '@fullcalendar/react/themes/classic/palette.css'
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import './schedules.css'
 
+
+async function fetchCalendarEvents() {
+  const response = await fetch(
+    "/api/admin/schedules/calendar-events.php",
+    {
+      credentials: "include"
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || "Failed to load calendar events."
+    );
+  }
+
+  if (!Array.isArray(data)) {
+    throw new Error("Invalid calendar data.");
+  }
+
+  return data;
+}
+
+
 export default function Schedules() {
-  const [selectedEvent, setSelectedEvent] = useState(null)
+const [selectedEvent, setSelectedEvent] = useState(null)
 
 const [facilities, setFacilities] = useState([]);
 const [selectedFacilityId, setSelectedFacilityId] = useState("all");
 
-const calendarRef = useRef(null);
+
+
+const {
+  data: calendarEvents = [],
+  isPending,
+  error
+} = useQuery({
+  queryKey: ["admin-schedules"],
+  queryFn: fetchCalendarEvents,
+  staleTime: 60 * 1000
+});
+
+const visibleEvents = calendarEvents.filter((event) => {
+  if (selectedFacilityId === "all") {
+    return true;
+  }
+
+  const eventFacilityId = event.extendedProps?.facility_id;
+
+  return String(eventFacilityId) === selectedFacilityId;
+});
+
 
 useEffect(() => {
   async function loadFacilities() {
@@ -48,26 +96,8 @@ useEffect(() => {
 }, []);
 
 
-function filterCalendarEvent(event) {
-  if (selectedFacilityId === "all") {
-    return event;
-  }
 
-  const eventFacilityId =
-    event.extendedProps?.facility_id ?? event.facility_id;
 
-  if (String(eventFacilityId) === selectedFacilityId) {
-    return event;
-  }
-
-  return false;
-}
-
-useEffect(() => {
-  if (calendarRef.current) {
-    calendarRef.current.getApi().refetchEvents();
-  }
-}, [selectedFacilityId]);
 
 
   // Format the date and time into something readable.
@@ -134,6 +164,12 @@ useEffect(() => {
   </select>
 </div>
 
+  {isPending && <p>Loading schedules...</p>}
+
+  {error && (
+    <p role="alert">{error.message}</p>
+  )}
+
       <div className="calendar-container">
 
         <FullCalendar
@@ -146,8 +182,6 @@ useEffect(() => {
 
           initialView="dayGridMonth"
           eventDisplay="block"
-          ref={calendarRef}
-          eventDataTransform={filterCalendarEvent}
 
           headerToolbar={{
             left: 'prev,next today',
@@ -166,7 +200,7 @@ useEffect(() => {
           dayMaxEvents={true}
           nowIndicator={true}
 
-          events="/api/admin/schedules/calendar-events.php"
+          events={visibleEvents}
 
           eventClick={handleEventClick}
         />

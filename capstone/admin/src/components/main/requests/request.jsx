@@ -128,6 +128,10 @@ function Requests() {
           })
         }
       );
+      
+      await queryClient.invalidateQueries({
+        queryKey: ["admin-schedules"]
+      });
 
       const result = await response.json();
 

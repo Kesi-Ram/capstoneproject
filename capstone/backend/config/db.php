@@ -8,7 +8,11 @@ $username = getenv("SUPABASE_DB_USER");
 $password = getenv("SUPABASE_DB_PASSWORD");
 
 // Find the SSL certificate relative to this PHP file
-$certificate = dirname(__DIR__, 2) . "/prod-ca-2021.crt";
+$certificate = str_replace(
+    "\\",
+    "/",
+    dirname(__DIR__, 2) . "/prod-ca-2021.crt"
+);
 
 // Check required database credentials
 if (!$host || !$username || !$password) {

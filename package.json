@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": {
+    "fms": "node fms-cli.cjs"
+  }
+}
